@@ -1,0 +1,32 @@
+name: 홈페이지 전환 (1.넥스트엔 / 2.넥스트빌드)
+
+on:
+  workflow_dispatch:
+    inputs:
+      site:
+        description: "표시할 홈페이지 선택"
+        type: choice
+        required: true
+        default: nextn
+        options:
+          - nextn       # 1. 넥스트엔 (원래 사이트)
+          - nextbuild   # 2. 넥스트빌드
+
+permissions:
+  contents: write
+
+jobs:
+  switch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: index.html 교체
+        run: cp "index-${{ inputs.site }}.html" index.html
+      - name: 커밋 및 푸시
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html
+          git diff --cached --quiet && echo "변경 없음" && exit 0
+          git commit -m "홈페이지 전환: ${{ inputs.site }}"
+          git push
